@@ -1,4 +1,4 @@
-# The Missing Myth
+# The Undefeatable Giant
 
 Original chapter notes. **Author's intuition.** The approved text now appears
 in both editions as [an unnumbered opening](missing_myth.tex). Its eventual

@@ -2,7 +2,7 @@
 
 ## Reading contract
 
-Both editions share an unnumbered opening, [The Missing Myth](../content/missing_myth/missing_myth.tex),
+Both editions share an unnumbered opening, [The Undefeatable Giant](../content/missing_myth/missing_myth.tex),
 followed by the same 22 numbered chapters and five appendices. Chapter numbers
 and appendix letters correspond. Each numbered short chapter and appendix
 points to the expanded PDF's named destination and gives its evidence status

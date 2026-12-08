@@ -12,10 +12,11 @@ difference between sketch, argument, and executable evidence. Clarify prose
 and modestly develop the questions the notes already raise. Keep unresolved
 wording or claims visible when a correction would require author judgment.
 
-Place *The Missing Myth* in shared front matter, after the contents and before
-numbered chapters. Both editions can present it as an opening now, while the
-author's choice between prologue and first chapter remains open. Chapter
-numbers, appendix letters, and links between PDFs continue to correspond.
+The author chose *The Undefeatable Giant* as the opening's final title for
+this draft. It sits in shared front matter after the contents and before
+the numbered chapters. Placement as a prologue or first chapter remains open.
+Chapter numbers, appendix letters, and links between PDFs continue to
+correspond.
 
 The author's clarification for *Adversarial Aftermath* is to keep harmony
 alive after victory. The warning about an unchangeable system is closer to
@@ -63,7 +64,7 @@ The shared opening carries the approved text and its citation to the
 of real protocols depend on their models. The seagull notes remain a standalone
 source. Questions for the author include the Stag Hunt labels, the obstacle
 coordinate, the Gödel wording, the Chinese title of the Helmsman's Game, the
-winners' instrument of defeat, and the eventual placement of *The Missing Myth*.
+winners' instrument of defeat, and the eventual placement of the opening.
 
 ## Verification
 
