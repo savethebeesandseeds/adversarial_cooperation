@@ -1,15 +1,14 @@
 \chapter{Introduction}
 \label{chap:introduction}
 
-\researchstatus{Early authorial draft}{This chapter preserves the moral
-purpose and opening intuitions of the project. Its claims are invitations to
-research, not universal cryptographic guarantees.}
+\researchstatus{Early authorial draft}{This chapter sets out the book's
+ethical purpose and the questions it brings to protocol design.}
 
 \section{Author's Intuition}
 
-Assume that an adversary may be smarter than us. The original intuition hoped
-that greater understanding might also yield kindness. That hope motivates the
-book, but no protocol may assume that intelligence implies benevolence.
+Assume that an adversary may be smarter than us. We can hope that greater
+understanding brings kindness. A protocol must stand even when that hope
+fails.
 
 Here an \emph{adversary} is a party willing to pursue a shared purpose while
 protecting its own interests. An \emph{enemy} is provisionally distinguished
@@ -19,25 +18,26 @@ capabilities whenever a technical claim depends on it.
 
 \section{The Project's Promise}
 
-One generation has often been told that war will last forever. Differences and
-resistance can nevertheless preserve hope under oppression. This project asks
-whether some conflicts contain procedural weaknesses: places where parties
-could commit, prove, compute, or coordinate without surrendering every secret
-or trusting a single intermediary.
+Generations have been told that war will last forever. Disagreement and
+resistance can preserve hope under oppression. This book asks which barriers
+to cooperation come from the way a decision must be made. Parties may have
+reason to cooperate and still fear revealing a secret, going first, or trusting
+an intermediary. Can they commit, prove, compute, or coordinate while keeping
+what they have good reason to protect?
 
-The book does not claim that every unnecessary war has already been solved.
-It studies smaller questions that can be falsified. For each proposed protocol
-we ask what parties know, what they keep private, what they can verify, how
-they may deviate, and how the protocol ends.
+For each proposed protocol we ask what parties know, what they keep private,
+what they can verify, how they may deviate, and how the protocol ends. Those
+questions let us find where a specific promise fails.
 
 \section{Humility Before Security Claims}
 
-The early draft imagined formulations that no quantum computer could break and
-described them broadly as information-theoretically secure. That statement is
-not a property of the book as a whole. Some constructions may seek
-information-theoretic guarantees; others rely on classical computational
-assumptions; many current chapters are only educational demonstrations or open
-problems. Each chapter must state its own model and evidence.
+The early draft imagined guarantees that would hold even against a quantum
+computer. To make any such claim, name the property, the adversary, and the
+assumptions. An information-theoretic guarantee can hold against computationally
+unbounded adversaries within a stated model. A computational guarantee depends
+on a model of what the adversary can compute, often together with a hardness
+assumption. Many of the book's examples are educational demonstrations or
+open problems. Their evidence must be read at that level.
 
 An adversary may be more capable than the designer. Humility therefore comes
 before every construction. If a reader sees a missing assumption, a stronger
@@ -59,5 +59,4 @@ aftermath, and repair. The appendices collect the primitive background needed
 to assess those ideas.
 
 Life can become more beautiful. For now, let us investigate how to make war
-optional. This is the ethical aspiration of the project, not a theorem proved
-by the pages that follow.
+optional. That aspiration gives the smaller questions their purpose.

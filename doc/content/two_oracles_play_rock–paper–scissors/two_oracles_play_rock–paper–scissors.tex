@@ -7,13 +7,10 @@
 \emph{This section is on how do two people that can see eachother moves in advance can cooperate.}
 \end{quote}
 
-The sentence above is preserved exactly as the original research question. In
-this chapter we study one narrow interpretation of it. We do not assume literal
-prophecy. Instead, ``seeing a move in advance'' means learning the other
-participant's plaintext choice before fixing one's own. The purpose of the
-protocol is to remove that timing advantage while preserving each
-participant's move until the reveal phase. Whether the oracle metaphor also
-contains a deeper strategic problem remains open.
+Here ``seeing a move in advance'' means learning the other participant's
+plaintext choice before fixing one's own. The protocol aims to remove that
+timing advantage by keeping each choice private until the reveal phase.
+Whether the two oracles pose a deeper strategic problem remains open.
 
 \begin{abstract}
 This chapter gives an educational two-party commit--reveal protocol for
@@ -134,8 +131,9 @@ An honest participant is assumed to have:
     \item a functioning operating-system cryptographic random source;
     \item protected local memory for its move and nonce until reveal;
     \item an agreed and unique protocol context; and
-    \item eventual delivery of every valid message when honest completion is
-    being claimed.
+    \item for the honest-completion claim, delivery of every commitment and
+    reveal exactly once before timeout, with each sender's commitment arriving
+    before that sender's reveal.
 \end{itemize}
 
 Adaptive corruption, endpoint malware, memory disclosure, coercion, traffic
@@ -284,9 +282,9 @@ both private moves.
     violation terminates the local execution without a completed outcome.
 \end{enumerate}
 
-Accepting \(C_A\) or \(C_B\) does not prove that its sender knows a valid
-opening. Any 32-byte string has valid commitment-message syntax. Knowledge is
-tested only when an opening arrives.
+Any 32-byte string has valid commitment-payload syntax. The recipient can
+check a supplied opening against that payload when the opening arrives.
+Commit-time knowledge of an opening still requires separate evidence.
 
 \section{Messages, State Machine, and Transcript}
 
@@ -389,24 +387,26 @@ delivery, or proof of motive.
 \section{Conditional Correctness}
 
 \textbf{Proposition.} Suppose Alice and Bob are honest, begin with identical
-valid public context, successfully compute their commitments, and eventually
-receive every canonical message before either local timeout. Then both enter
-\texttt{COMPLETE}, accept the same pair \((m_A,m_B)\), and report the same
-outcome.
+valid public context, and successfully perform their local operations.
+Suppose each receives the peer's commitment and reveal exactly once before
+its local timeout, in that order. Then both enter \texttt{COMPLETE}, accept
+the same pair \((m_A,m_B)\), and report the same outcome.
 
 \textbf{Proof.} Each party's move and nonce are fixed during initialization.
-Both commitments are therefore available before either honest reveal is
-emitted. Each received reveal is accepted only if recomputation in the agreed
-context equals the corresponding earlier digest. Hence Alice and Bob accept
-the same two encoded moves. Both evaluate the same deterministic expression
+When a reveal arrives, the receiver has already sent its own commitment,
+which the sender needed before revealing. Ordered delivery also ensures the
+receiver has accepted the sender's commitment. Each honest reveal therefore
+arrives in a state that permits it and recomputes to the earlier digest.
+When both sides have emitted their own reveals, they have the same pair of
+moves. Both evaluate the same deterministic expression
 \(d=(m_A-m_B+3)\bmod 3\). For the nine possible pairs, \(d=0\) exactly for
 equal moves; \(d=1\) for paper over rock, scissors over paper, and rock over
 scissors; and \(d=2\) for the reverse cases. Therefore both report the same
 tie or winner. \(\square\)
 
-This proposition is conditional. It says nothing about completion under
-message loss, malicious abort, compromised randomness, or a broken hash
-assumption.
+If a reveal overtakes its sender's commitment, eventual delivery alone is
+insufficient. The receiver can fail on the premature reveal before the
+commitment arrives.
 
 \section{Claims and Evidence Status}
 
@@ -418,7 +418,7 @@ assumption.
 \hline
 Property & Status & Boundary \\
 \hline
-Honest correctness & Conditional proposition & Requires identical context, honest parties, successful operations, and eventual delivery before timeout. \\
+Honest correctness & Conditional proposition & Requires identical context, honest parties, successful operations, and once-only delivery before timeout with each commitment preceding its reveal. \\
 \hline
 Hiding before reveal & Computational security argument & Depends on a fresh secret 256-bit nonce and a random-oracle-style assumption; timing and context remain visible. \\
 \hline

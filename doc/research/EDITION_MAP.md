@@ -2,17 +2,20 @@
 
 ## Reading contract
 
-Both editions retain the same 22 chapters and five appendices. Chapter numbers
-and appendix letters correspond. Every short chapter points to the expanded
-PDF's named destination and gives its evidence status in plain language.
+Both editions share an unnumbered opening, [The Missing Myth](../content/missing_myth/missing_myth.tex),
+followed by the same 22 numbered chapters and five appendices. Chapter numbers
+and appendix letters correspond. Each numbered short chapter and appendix
+points to the expanded PDF's named destination and gives its evidence status
+in plain language.
 
 The short edition is a first editorial assembly of contemplative drafts.
 As the author clarified on 2026-10-14, most chapters remain names and small
 notes that have not yet been revisited. Expanded prose does not settle their
 intended meaning. The chapter count records correspondence between editions;
-author development and technical evidence are separate questions. Existing
-chapter bodies, code, bibliography, and backups are preserved. Open research
-in the companion remains open in its short counterpart.
+author development and technical evidence are separate questions. The
+[2026-12-08 editorial review](plans/whole-book-editorial-review.md) records
+the in-place pass over both editions. Open research in the companion remains
+open in its short counterpart.
 
 ## Source correspondence
 
@@ -24,7 +27,7 @@ are specified and assessed in the companion and research ledgers.
 |---|---|---|---|---|
 | 1 | Introduction | [01-introduction.tex](../short/01-introduction.tex) | [Expanded source](../content/introduction.tex) | Motivation; no executable |
 | 2 | Defining Victory | [02-defining-victory.tex](../short/02-defining-victory.tex) | [Expanded source](../content/defining_victory/defining_victory.tex) | Ethical principle; no executable |
-| 3 | Cryptographic Primitives | [03-primitives.tex](../short/03-primitives.tex) | [Expanded source](../content/primitives/primitives.tex) | Primitive-map placeholder |
+| 3 | Cryptographic Primitives | [03-primitives.tex](../short/03-primitives.tex) | [Expanded source](../content/primitives/primitives.tex) | Editorial outline with links to the worked examples |
 | 4 | Trust Establishment | [04-trust-establishment.tex](../short/04-trust-establishment.tex) | [Expanded source](../content/trust_establishment/trust_establishment.tex) | Literature-backed foundation; no executable |
 | 5 | Byzantine Agreement and Its Limits | [05-byzantine-generals.tex](../short/05-byzantine-generals.tex) | [Expanded source](../content/byzantine_generals_problem/byzantine_generals_problem.tex) | Open agreement chapter |
 | 6 | Two Oracles Play Rock-Paper-Scissors | [06-rock-paper-scissors.tex](../short/06-rock-paper-scissors.tex) | [Expanded source](../content/two_oracles_play_rock–paper–scissors/two_oracles_play_rock–paper–scissors.tex) | Participant-local commit/reveal C demo; selective abort remains |

@@ -4,8 +4,10 @@
 \researchstatus{Open problem}{The project cannot presently prove that an
 adversarial machine deleted every copy of a file or database record.}
 
-The original aspiration was a protocol through which two or more parties show
-that they have deleted a file or record. A narrower defensible direction is to
-study destruction of encryption keys under explicit storage, backup, hardware,
-collusion, and attestation assumptions. Copies, caches, screenshots, and
-compromised endpoints remain residual risks.
+Could two or more parties show one another that they had deleted a file or
+record they agreed to let go? A narrower question is what the parties could
+learn by witnessing the destruction of an encryption key. Which stored copies
+could be read only with that key? An unencrypted export, cache, or screenshot
+could remain readable. A backed-up key or a compromised endpoint could also
+defeat the intended erasure. Any claim must specify storage, backup, hardware,
+collusion, and attestation assumptions.

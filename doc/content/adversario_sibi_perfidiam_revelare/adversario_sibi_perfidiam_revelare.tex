@@ -5,8 +5,9 @@
 path pending linguistic review. No protocol, leakage function, or adversary
 model has yet been selected.}
 
-Can one tell an adversary that it is wrong using secret information, without
-requiring the adversary to reveal its own secret information?
+Can we use an adversary's own secret information to warn it of a mistake
+while allowing it to keep that information private?
 
-The first task is to define who holds the secret, who learns the warning, what
-predicate is evaluated, and what the warning itself reveals.
+The first task is to say what counts as a mistake. Who sets the test? Does
+it also depend on private information held by the party issuing the warning?
+Who learns the result, and what could someone infer from repeated checks?

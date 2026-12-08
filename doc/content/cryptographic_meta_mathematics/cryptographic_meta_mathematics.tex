@@ -1,12 +1,12 @@
 \chapter{Cryptographic Meta-Mathematics}
 \label{chap:cryptographic-meta-mathematics}
 
-\researchstatus{Analogy and open problem}{The connection to Goedel's
+\researchstatus{Analogy and open problem}{The connection to G\"{o}del's
 incompleteness theorems is not established. ``Hidden axiom'' is presently a
 metaphor for a private policy, preference, constraint, or witness.}
 
-The motivating idea is important to the project: cooperating adversaries may
-retain individual advantages while proving that a shared condition holds.
+Can adversaries prove that they satisfy a shared condition while keeping the
+private advantages they bring to the cooperation?
 
 The original note compared extensions of an axiomatic system, such as the
 continuum hypothesis or large-cardinal axioms, with a game containing public
@@ -15,11 +15,12 @@ and private rules. It imagined that:
 \begin{itemize}
   \item some axioms or constraints are public;
   \item some remain private and constitute a party's strategic advantage; and
-  \item a proof of compliant behavior must account for the relevant public and
+  \item a proof of compliance must account for the relevant public and
   private conditions.
 \end{itemize}
 
-A technically narrower future question is whether a party can commit to a
-private policy or constraint set and prove in zero knowledge that a proposed
-action satisfies a public relation involving that committed object. No such
-relation or proof system is supplied by this chapter.
+A smaller research question is whether a party can commit to a private
+policy and prove in zero knowledge that a proposed action satisfies public
+rules and the same policy to which it committed. The relation would have
+to specify which conditions to check without requiring the party to publish
+the contents of its policy. The relation and proof system remain open.

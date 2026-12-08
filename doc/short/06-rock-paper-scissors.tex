@@ -7,8 +7,9 @@ choose afterward.
 
 The educational protocol asks both parties to commit before either reveals.
 Each later opening is checked against the earlier commitment. The intended
-protection depends on computational assumptions and an authenticated channel,
-set out in the companion.
+protection depends on computational assumptions and an authenticated channel.
+The honest-completion claim assumes that each commitment arrives before its
+reveal and that both arrive once before timeout.
 
 One difficulty survives. After receiving the first reveal, a player can learn
 the outcome and refuse to reveal in return. The demonstration includes this

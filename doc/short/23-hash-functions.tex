@@ -7,9 +7,9 @@ A digest is a small, repeatable fingerprint of exact bytes. The same bytes
 produce the same digest. This offers a useful instrument for larger
 constructions, but it does not answer the opening question by itself.
 
-If the secret is one of three moves, an observer can hash all three and
-compare. The secret was hidden from sight, yet remained available to a
-guess.
+If the input is one of three moves, an observer can hash each candidate and
+compare the results with the published digest. The digest can reveal the
+move even when the move itself never appears in the message.
 
 Attend to the whole construction: the possible inputs, their encoding, the
 reference value, and what an adversary can try. A compact expression is not

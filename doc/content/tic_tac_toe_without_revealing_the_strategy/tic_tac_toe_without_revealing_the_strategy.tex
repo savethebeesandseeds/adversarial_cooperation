@@ -12,19 +12,13 @@ conditions; inspect all the Monte Carlo scenarios; investigate whether one can
 invert the matrix; and always include code for demonstration.}
 \end{quote}
 
-The original intuition uses \emph{strategy} broadly and uses \emph{perfect} to
-mean undefeated. The formal object below is a deterministic positional
-\emph{policy}. The property checked is \emph{non-loss from one fixed initial
-state}, not local minimax optimality at every state. This translation preserves
-the question while preventing the words from carrying a stronger theorem than
-the construction.
-
-These notes contain several distinct research questions. This chapter
-preserves them, but it does not present them as one completed mechanism. A
-session identifier, commitment randomness, and a policy-generation seed are
-different objects. Random sampling is not an exhaustive proof. No matrix has
-yet been defined whose inverse implies anything about Tic-Tac-Toe. These are
-open directions, not hidden steps in the construction below.
+Here \emph{perfect} means undefeated. The checker takes a deterministic
+positional policy and asks whether following it from the empty board avoids
+defeat against every legal opponent response. Local minimax optimality at
+every state is a stronger requirement. The notes also ask what a session seed
+could establish, what queries reveal about a policy, and whether matrix
+inversion could play a role. These questions have different answers and
+remain open where the chapter gives no construction.
 
 \begin{center}
 \fbox{\begin{minipage}{0.91\textwidth}
@@ -42,38 +36,24 @@ open directions, not hidden steps in the construction below.
 \end{center}
 
 \begin{abstract}
-This chapter separates a private-strategy aspiration from the public predicate
-that any later private proof would have to establish. For ordinary
-three-by-three Tic-Tac-Toe, we define legal reachable states, a canonical
-deterministic positional policy, and a non-loss condition for a fixed player
-role. A plain C11 diagnostic checker validates a fully disclosed policy and
-exhaustively branches over every legal opponent move from the standard empty
-board. A second C11 evaluator expresses the same verdict as a fixed bottom-up
-recurrence over the reachable game DAG, without recursion or a
-policy-selected successor address. A third dependency-free C11 component emits
-and evaluates fixed XOR/AND circuits for the game predicate
-\(\mathsf{Core}\). A fourth component composes the existing educational
-BLAKE2b-256 commitment with an exact Tic-Tac-Toe context, checks disclosed
-openings, and counts one frozen XOR/AND representation of
-\(\mathsf{Bind}\) without materializing it. All current paths remain
-disclosure baselines, not a solution to
-the chapter title. We distinguish
-knowledge of a committed policy, policy legality, global non-loss, private
-per-state evaluation, and resistance to extraction through repeated queries.
-We then state a candidate committed-policy relation for future zero-knowledge
-argument-of-knowledge research, compare bounded implementation routes, and
-complete the backend-neutral Boolean-circuit step for
-\(\mathsf{Core}\), freeze an external policy-commitment profile, and measure
-the direct Boolean cost of \(\mathsf{Bind}\). We prove why the same policy
-witness must satisfy both predicates and preserve the measured direct profile
-as a comparison baseline. We do not emit that large circuit or select an
-unspecified ``proof-friendly'' replacement before choosing the proof
-representation that would consume it. Every proof-internal commitment and
-every proof transformation remain open. We identify the leakage, abort,
-composition, and setup questions that remain open. The resulting
-Core--Bind--proof separation is the book's canonical running example; its
-assumptions and conclusions do not transfer to another problem merely because
-that problem cites it.
+For ordinary three-by-three Tic-Tac-Toe, we define a canonical policy and
+the condition that following it from the empty board avoids a loss. A C11
+checker branches over every legal opponent move and returns a losing line
+when one exists. A fixed game graph gives a second evaluation of the same
+predicate, and two XOR/AND circuits express it as \(\mathsf{Core}\) for the
+two player roles. A separate BLAKE2b-256 companion checks disclosed policy
+openings and measures one direct XOR/AND representation of \(\mathsf{Bind}\)
+without emitting it. Every current executable path receives the complete
+policy in plaintext.
+
+A future private argument of knowledge would require the same hidden
+policy to satisfy both \(\mathsf{Core}\) and \(\mathsf{Bind}\). The chapter
+compares bounded routes for that argument and keeps the measured commitment
+profile as a baseline. Proof representation, proof-internal commitments,
+setup, leakage, abort, and composition remain open. The distinction between
+checking a property, linking it to a particular commitment, and proving it
+privately is the book's running example. Returning individual policy moves
+would raise a different question about leakage through repeated queries.
 \end{abstract}
 
 \section{Cooperation Problem}

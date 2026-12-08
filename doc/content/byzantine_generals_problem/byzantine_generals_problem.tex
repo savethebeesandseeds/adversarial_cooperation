@@ -1,9 +1,16 @@
 \chapter{Byzantine Agreement and Its Limits}
 \label{chap:byzantine-agreement}
 
-\researchstatus{Unwritten chapter placeholder}{No manuscript text had yet been
-drafted for this chapter when the complete research draft was assembled.}
+\researchstatus{Research outline}{The problem is framed here. A protocol and
+its fault and channel assumptions remain to be developed.}
 
-The intended chapter will distinguish agreement, validity, termination,
-authentication, synchrony, and fault thresholds. No protocol or claim is
-currently supplied here.
+Suppose parties must act together, but a faulty participant can give one
+account to some and a different account to others. Can the parties who follow
+the protocol still reach a common decision? The classical Byzantine generals
+problem starts with this possibility.\footnote{\href{https://lamport.azurewebsites.net/pubs/byz.pdf}{Leslie Lamport, Robert Shostak, and Marshall Pease, \emph{The Byzantine Generals Problem}, 1982}.}
+
+Agreement asks whether the parties who follow the protocol reach the same
+decision. Validity asks what decisions the protocol may accept. Termination
+asks whether every party that follows the protocol eventually decides. The
+chapter will examine how each depends on which messages can be authenticated,
+what delays are allowed, and how many parties may deviate.

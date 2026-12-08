@@ -1,11 +1,18 @@
 \chapter{Cryptographic Primitives}
 \label{chap:cryptographic-primitives}
 
-\researchstatus{Editorial placeholder}{The project-wide primitive registry
-exists in the research records, but this manuscript chapter has not yet been
-written.}
+\researchstatus{Editorial outline}{The research registry records the concrete
+profiles currently used by the book. The full map of primitives remains open.}
 
-This chapter is intended to list every primitive used by the book, give a
-short description, and refer the reader to the relevant appendix. Each future
-entry must also identify the property it supplies, the assumptions it adds,
-and the chapters that consume it.
+Start with the property the parties need. In the
+\hyperref[chap:two-oracles-rps]{rock--paper--scissors chapter}, each player
+commits to a move before learning the other player's move. The chapter asks
+what keeps the move hidden until opening and what binds the player to the
+earlier choice. The \hyperref[chap:hash-functions]{hash functions appendix}
+explains the narrower properties of the hash used inside that commitment.
+\hyperref[chap:trust-establishment]{Trust Establishment} asks what allows a
+party to attribute the exchange to its intended peer.
+
+For each primitive, the planned map will give the property it supplies, the
+assumptions it adds, and the chapters that depend on it. That makes it possible
+to see where one guarantee ends and the protocol must supply another.

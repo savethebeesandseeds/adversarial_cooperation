@@ -9,14 +9,11 @@ production readiness.}
 
 \begin{abstract}
 This chapter studies a candidate decomposition of the dealing phase of
-dealer-free Texas Hold'em.  The objective is not yet to implement the full
-game, but to expose four questions that a complete construction would have to
-answer: how the deck is randomized, how several parties influence its order,
-how cards are delivered, and how a later opening can be checked against an
-earlier digest.  The accompanying program is an instructional, single-process
-demonstrator.  It makes the stages inspectable; it does not prove that the
-resulting procedure has the confidentiality, integrity, or fairness properties
-required of a deployed protocol.
+dealer-free Texas Hold'em. It asks how to randomize the deck, how several
+parties can influence its order, how to deliver cards, and how to check a
+later opening against an earlier digest. The accompanying single-process
+demonstration makes the stages inspectable. Distributed confidentiality,
+dealing integrity, and fairness remain open.
 \end{abstract}
 
 \section{Problem Setting}
@@ -35,33 +32,25 @@ properties:
     in advance.
 \end{enumerate}
 
-The present chapter restricts attention to a model of the dealing problem.  It
-asks how cards might be generated, shuffled, assigned, and later opened,
-without yet formalizing betting rounds or final winner determination.  The
-current program simulates all parties inside one address space, so its printed
-``private'' views are presentation boundaries rather than confidentiality
-boundaries.
+The original question goes beyond checking a revealed hand. Can a player
+establish a win without showing the cards? A future construction would have
+to tie the same private cards both to the earlier deal and to the claimed
+hand ranking under the public rules. The original notes also ask whether
+keeping hole cards hidden even from their owners could limit collusion.
+That would remove information that players use to decide whether to bet or
+fold. Both questions remain open. The current program simulates all parties
+inside one address space and can inspect every hand.
 
 \section{Assumptions and Scope}
-The current demonstrator makes three explicit assumptions.
-\begin{enumerate}
-    \item Each player has access to local randomness.
-    \item The players can publish values to a shared transcript visible to all
-    participants.
-    \item The implementation uses a commutative-encryption toy model in order
-    to expose the protocol structure clearly.
-\end{enumerate}
-
-The third point is important. The demonstrator is useful as a protocol sketch
-and as an executable reference for the staged construction, but it should not
-yet be interpreted as a hardened cryptographic system. In particular, no claim
-is presently made regarding resistance to malicious deviations, adaptive
-adversaries, collusion strategies, or implementation-level side channels.
+The sketch envisages parties with local randomness and a shared transcript.
+The demonstrator uses a single process to sample randomness, store both
+players' state, and print the stage outputs. It uses toy commutative
+encryption to show how the layers fit together. Resistance to malicious
+deviation, adaptive corruption, collusion, and implementation side channels
+remains unestablished.
 
 \section{Four-Stage Construction}
-We organize the candidate construction into four stages so that each
-requirement can be
-examined independently.
+The four stages make it possible to inspect each dealing operation separately.
 \begin{enumerate}
     \item \textbf{Intended deck randomization.} Form a permutation of a
     canonical 52-card deck and identify the resulting in-memory state.
@@ -101,10 +90,9 @@ against an adversarial participant.
 At the end of this stage, the program also prints a cryptographic digest for
 each encrypted card that is about to be dealt.  Later recomputation checks
 whether the encoded in-memory sample produces the recorded digest during an
-honest execution.  A
-complete protocol would still need canonical messages, session binding,
-participant authentication, and a security argument before these digests could
-support a claim about substitution by a malicious party.
+honest execution. A complete protocol would still need canonical messages,
+session binding, participant authentication, and an argument for why these
+digests detect substitution by a malicious party.
 
 \section{Stage 3: Toy Dealing}
 The dealing phase consumes cards from the jointly shuffled encrypted deck.

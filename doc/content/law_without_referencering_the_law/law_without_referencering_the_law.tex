@@ -4,22 +4,25 @@
 \researchstatus{Design intuition and open problem}{No judicial protocol,
 privacy definition, authority model, or due-process mechanism is established.}
 
-This game is set where an advantage is lost by referencing the rules of the
-game. The rules are visible to all parties; what changes is the verification
-system.
+The game imagines rules visible to everyone and an advantage that can be
+lost by naming the rule that decides a particular case. The question is how
+to verify a decision while keeping that connection private.
 
 The proposed aim is to prove that a hidden event follows all the rules without
 disclosing the event. A second, more delicate aim is to prove that an event
 breaks one or more rules without revealing the event or which rules were
 broken.
 
-When freedom is serious, referencing a rule may expose it to modification or
-retaliation. The original artifact therefore imagines a jury that can issue a
-decision derived from a committed rule set without identifying the decisive
-chapter and article: informally, ``\(x\) because of
-\(\operatorname{hash}(y)\)'' rather than ``\(x\) because of \(y\).''
+When a person's freedom depends on a rule, naming that rule in their case
+may expose the rule to alteration or the person to retaliation. The original
+note imagines a jury making a decision under a committed set of rules while
+withholding the decisive chapter and article. Making the rules and applying
+them belong to different roles. The shorthand is ``\(x\) because of
+\(\operatorname{hash}(y)\),'' with \(y\) standing for the reason the jury
+would otherwise name. The shorthand leaves the evidence for the decision to
+be specified.
 
-This remains only an intuition. A defensible construction must address policy
-versioning, authority over the encoded rules, reasons, audit, appeal,
-discriminatory hidden inputs, and the risk that secrecy protects domination
-rather than due process.
+The proposal remains a design intuition. Who determines which version of
+the rules governs the case? Who can inspect the evidence or challenge a
+decision based on inaccurate or discriminatory input? Any proposed procedure
+must explain how a person's ability to appeal survives the concealment.

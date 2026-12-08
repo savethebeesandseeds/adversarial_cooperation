@@ -28,7 +28,7 @@ BLAKE2b-256 test vectors. MD5 appears only as a historical collision example.
 For this appendix, an \emph{unkeyed \(n\)-bit hash function} is an efficiently
 computable deterministic function
 \[
-    H : \{0,1\}^{*} \longrightarrow \{0,1\}^{n}.
+    H : \bigl(\{0,1\}^{8}\bigr)^{*} \longrightarrow \{0,1\}^{n}.
 \]
 It accepts an arbitrary finite byte string and returns an \(n\)-bit digest.
 The same bytes always produce the same digest. Different bytes are allowed to
@@ -119,8 +119,9 @@ For a fixed target \(y\), one trial succeeds with probability \(2^{-n}\). After
 while that ratio remains small. A constant success probability therefore
 appears at a scale near \(2^n\) trials.
 
-Among \(q\) sampled outputs there are \(q(q-1)/2\) pairs. The expected number
-of colliding pairs is approximately
+Among the outputs for \(q\) distinct inputs there are \(q(q-1)/2\) pairs,
+each with match probability \(2^{-n}\). The expected number of colliding
+pairs in this model is
 \[
     \frac{q(q-1)}{2^{n+1}}.
 \]

@@ -40,17 +40,15 @@ should be able to control its local source, understand its failure modes, and
 retain only the secrets the joint purpose actually needs.  The draft's phrase
 ``secrets are tactical disadvantages'' is therefore preserved as a
 secret-minimization principle: long-lived secrets are capabilities, but they
-are also liabilities that can be stolen, coerced, copied, or misused.
+are also liabilities. Someone may steal or copy a key, or coerce its holder
+into revealing it. Depending on the protocol, disclosure can enable
+impersonation, forgery, decryption, or retrospective compromise.
 
 The earlier text also distinguishes an adversary, who may protect its own
 interests while sharing the joint purpose, from an enemy whose objective
 includes defeating that purpose.  This chapter preserves the distinction as an
 author's modeling question, not as a cryptographic property.  A later protocol
 must express it through explicit behavior or preference assumptions.
-
-It must not be read as the technical claim that secret-key disclosure causes
-no harm.  Disclosure can enable impersonation, forgery, decryption, or
-retrospective compromise, depending on the protocol.
 
 An earlier version of this chapter also asks whether extensive challenge steps
 can defeat an active interposer, calls the problem ``a grail in cryptography,''
@@ -248,8 +246,10 @@ No single setup choice is universally correct.  The comparison below records
 the most important tradeoffs without choosing an implementation.
 
 \noindent\textbf{Pre-shared high-entropy secret.}
-May bind peers that received the same secret.  Principal risks are secure
-distribution, copying, group ambiguity, and compromise.
+May bind peers that received the same secret.  Distribution must keep it
+within the intended group.  Anyone who obtains a copy can act as a holder,
+and a single group secret cannot distinguish one authorized holder from
+another on its own.
 
 \medskip
 \noindent\textbf{Authenticated public key, certificate, or pin.}
@@ -308,8 +308,8 @@ change what computationally bounded parties can achieve.
 Positive mutual information between Alice and Bob is also insufficient.  Let
 $H(X)>0$ and $X=Y=Z$.  Then $I(X;Y)=H(X)>0$, but Eve already knows the entire
 common observation.  Likewise, error-correction or reconciliation messages in
-$T_N$ may reveal
-information that must be accounted for before privacy amplification.  A rate
+$T_N$ may reveal information that must be accounted for before privacy
+amplification.  A rate
 slogan that omits $Z$, $T_N$, agreement error, and the exact source distribution
 does not establish a secret key.
 
