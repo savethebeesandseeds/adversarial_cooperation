@@ -7,6 +7,7 @@ import {
   normalizeDemoResult,
 } from "../src/demo-contract.mjs";
 import { demoRegistry, demos, getDemo } from "../src/demo-registry.mjs";
+import { createTttRunner } from "../src/demos/ttt-demo.mjs";
 import { registeredWasmBuilds } from "./build-wasm.mjs";
 
 function validDefinition(overrides = {}) {
@@ -95,6 +96,69 @@ await runner.dispose();
 await runner.dispose();
 assert.equal(disposeCount, 1, "runner disposal is not idempotent");
 await assert.rejects(runner.run("positive"), /disposed/u);
+
+class TestWorker extends EventTarget {
+  posted = [];
+  terminations = 0;
+  postError = null;
+
+  send(data) {
+    this.dispatchEvent(new MessageEvent("message", { data }));
+  }
+
+  postMessage(message) {
+    if (this.postError) throw this.postError;
+    this.posted.push(message);
+  }
+
+  terminate() {
+    this.terminations += 1;
+  }
+}
+
+function tttFixture() {
+  const worker = new TestWorker();
+  return { worker, runner: createTttRunner({ workerFactory: () => worker }) };
+}
+
+{
+  const { worker, runner: tttRunner } = tttFixture();
+  worker.send({ type: "unavailable", message: "Checker could not initialize." });
+  await assert.rejects(tttRunner.ready, /could not initialize/u);
+  assert.equal(worker.terminations, 1);
+}
+
+{
+  const { worker, runner: tttRunner } = tttFixture();
+  worker.send({ type: "ready" });
+  await tttRunner.ready;
+  worker.dispatchEvent(new Event("error"));
+  assert.equal(worker.terminations, 1);
+  await assert.rejects(tttRunner.run("reference-x"), /stopped unexpectedly/u);
+  assert.deepEqual(worker.posted, []);
+}
+
+{
+  const { worker, runner: tttRunner } = tttFixture();
+  worker.send({ type: "ready" });
+  await tttRunner.ready;
+  const interrupted = tttRunner.run("reference-x");
+  tttRunner.dispose();
+  tttRunner.dispose();
+  await assert.rejects(interrupted, /demo was closed/u);
+  assert.deepEqual(worker.posted, []);
+  assert.equal(worker.terminations, 1);
+}
+
+{
+  const { worker, runner: tttRunner } = tttFixture();
+  worker.send({ type: "ready" });
+  await tttRunner.ready;
+  worker.postError = new Error("The worker could not accept the request.");
+  await assert.rejects(tttRunner.run("reference-x"), /could not accept/u);
+  assert.equal(worker.terminations, 1);
+  await assert.rejects(tttRunner.run("reference-o"), /could not accept/u);
+}
 
 const malformedDefinitions = [
   undefined,
@@ -196,4 +260,4 @@ for (const example of demos[0].examples) {
   assert.ok(example.expected.length > 0, `${example.id}: missing expected outcome`);
 }
 
-process.stdout.write("Demo contract tests passed: validation, immutability, duplicate rejection, one registered demo, and three Tic-Tac-Toe examples.\n");
+process.stdout.write("Demo contract tests passed: validation, immutability, duplicate rejection, worker lifecycle, and three Tic-Tac-Toe examples.\n");

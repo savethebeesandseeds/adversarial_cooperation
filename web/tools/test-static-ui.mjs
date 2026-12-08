@@ -37,15 +37,21 @@ for (const root of roots) {
   ], `${root}: public navigation must contain only Read, Demos, and About`);
 
   assert.match(html, /<main\b[^>]*id="main-content"/u);
-  assert.match(html, /<noscript>[\s\S]*\.\/book\/Adversarial-Cooperation\.pdf[\s\S]*<\/noscript>/u);
+  assert.match(html, /<a\b[^>]*class="skip-link"[^>]*href="#main-content"/u);
   assert.match(html, /<script\b[^>]*type="module"[^>]*src="\.\/app\.mjs"/u);
-  assert.match(html, /<noscript>[\s\S]*\.\/book\/Adversarial-Cooperation-Short\.pdf[\s\S]*<\/noscript>/u);
-  assert.match(app, /readingEdition\(hash\)/u);
+  const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/u)?.[1] ?? "";
+  const fallbackLinks = mainHtml.replace(/<noscript>[\s\S]*?<\/noscript>/gu, "");
+  for (const edition of bookEditions) {
+    assert.ok(fallbackLinks.includes(`href="${editionPdfPath(edition)}"`),
+      `The static main content must link to ${edition.title} even when the reader module fails.`);
+  }
+  assert.match(app, /skipLink\.addEventListener\("click",[\s\S]*?event\.preventDefault\(\);\s*focusMain\(\)/u);
+  assert.match(app, /readingEdition\(/u);
   assert.match(app, /renderRead\(route\.edition\)/u);
   assert.match(app, /editionPdfPath\(edition\)/u);
   assert.match(app, /"aria-label": "Book edition"/u);
   assert.match(app, /choice\.id === edition\.id[\s\S]*setAttribute\("aria-current", "page"\)/u);
-  assert.match(app, /bookEditions\.map[\s\S]*editionPdfPath\(choice\)/u);
+  assert.match(app, /link\("Open PDF", pdfPath,/u);
   assert.match(app, /createDemoRunner/u);
   assert.match(app, /demoRegistry|\bdemos\b/u);
   assert.match(app, /addEventListener\("pageshow"[\s\S]*event\.persisted[\s\S]*renderRoute/u);
@@ -82,7 +88,7 @@ for (const root of roots) {
 
   assert.match(css, /\.site-navigation/u);
   assert.match(css, /\.edition-selector/u);
-  assert.match(css, /\.edition-downloads/u);
+  assert.match(css, /\.reader-controls/u);
   assert.match(css, /\.pdf-(?:reader|frame|fallback)/u);
   assert.match(css, /\.demo-(?:gallery|card|workspace)/u);
   assert.match(css, /@media\s*\(max-width:/u);

@@ -15,10 +15,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#read" aria-label="Adversarial Cooperation, read the book">
         <span class="wordmark-mark" aria-hidden="true">AC</span>
-        <span class="wordmark-copy">
-          <strong>Adversarial Cooperation</strong>
-          <small>Book &amp; executable companions</small>
-        </span>
+        <span class="wordmark-copy"><strong>Adversarial Cooperation</strong></span>
       </a>
 
       <nav class="site-navigation" aria-label="Primary navigation">
@@ -31,25 +28,18 @@
 
   <main class="site-main" id="main-content" tabindex="-1">
     <div id="app">
-      <div class="loading-state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Opening the book&hellip;</span>
-      </div>
+      <section class="page read-page" aria-labelledby="book-heading">
+        <header class="page-intro">
+          <h1 id="book-heading">Read the book</h1>
+        </header>
+        <div class="fallback-links">
+          <a class="button primary" href="./book/Adversarial-Cooperation-Short.pdf">Short book (PDF)</a>
+          <a class="button secondary" href="./book/Adversarial-Cooperation.pdf">Research companion (PDF)</a>
+        </div>
+        <noscript><p>The interactive demonstrations require JavaScript.</p></noscript>
+      </section>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <p>A short book. A research companion. Small, inspectable demonstrations.</p>
-  </footer>
-
-  <noscript>
-    <section class="noscript" aria-label="JavaScript unavailable">
-      <h1>Read the book</h1>
-      <p>The demonstrations require JavaScript. Both book editions are available as PDFs.</p>
-      <p><a href="./book/Adversarial-Cooperation-Short.pdf">Open the short book (PDF)</a></p>
-      <p><a href="./book/Adversarial-Cooperation.pdf">Open the research companion (PDF)</a></p>
-    </section>
-  </noscript>
 
   <script type="module" src="./app.mjs"></script>
 </body>

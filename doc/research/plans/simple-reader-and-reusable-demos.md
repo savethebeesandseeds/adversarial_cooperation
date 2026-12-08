@@ -282,3 +282,51 @@ The next smallest vertical slice is to register the next already-working C
 companion—preferably Two Oracles Play Rock-Paper-Scissors—through this same
 contract, compiler registry, native/WebAssembly parity test, and displayed
 claim boundary without changing the reader shell.
+
+## Reader and Demo Interface Review — 2026-12-08
+
+The review used the research charter, this plan and the edition map, the web
+and container guides, the HTML/CSS reader and route controller, the demo
+contract and adapter, the worker, the C bridge and checker, and the existing
+static, contract, and parity tests. The worktree was clean at `4d2cace`.
+
+The reader now puts the selected edition's title, switcher, and direct PDF
+action together. The initial HTML provides both PDF links if the module
+cannot start. The skip link focuses the current view without changing the
+route. Layout changes keep the full title visible on narrow screens, let
+controls wrap, and remove copy that repeated the navigation or status.
+
+Demo results identify the example that ran. Controls hold the example during
+execution, the previous result gives way to a progress message, and
+completion announces the verdict and focuses the result when focus is still
+in the form. The adapter labels the losing trace with row, column, and
+cell number. A 30-second deadline now covers startup as well as execution.
+Worker failure cancels outstanding work and the shell offers a fresh worker.
+The C checker remains the authority for the reported verdict and trace.
+
+Files changed are `web/src/index.html`, `web/src/styles.css`, `web/src/app.mjs`,
+`web/src/demos/ttt-demo.mjs`, `web/tools/test-static-ui.mjs`,
+`web/tools/test-demo-contract.mjs`, `web/README.md`, and this record. The
+changes affect presentation and lifecycle. They introduce no protocol,
+cryptographic, or research claim.
+
+- Baseline `bash .local/container/tasks.sh serve` built the existing two
+  PDFs and passed the web checks. The server answered HTTP 200 inside the
+  container with the documented CSP. Docker reported a configured loopback
+  port and no live network endpoint or published binding. The desktop
+  browser could not connect, so browser viewport and native PDF embedding
+  checks remain open. The port and CSP configuration were preserved.
+- Final `AC_RUN_ID=reader-review-20261208 bash .local/container/tasks.sh web`
+  passed JavaScript syntax, both book builds, 27 chapter destinations, UI
+  and contract checks, worker failure/disposal regressions, six native bridge
+  groups, and agreement with WebAssembly for all three examples. Output is
+  in `.local/evidence/reader-review-20261208/`.
+- A separate in-container Node check loaded the published reader with a DOM
+  test double and the actual worker and Wasm module. It passed edition
+  switching, skip-link focus and hash preservation, losing and non-losing
+  result identification, result focus, restart after a worker error, and
+  disposal while leaving a demo. This check covers application state. Native
+  browser layout and embedded PDF support still need the working loopback
+  preview for a desktop and narrow-screen pass.
+- Git whitespace checks passed, and all 19 web input hashes matched the
+  final build. The container was returned to its original stopped state.

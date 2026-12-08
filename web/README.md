@@ -62,7 +62,8 @@ The public shell contains only these top-level views:
 - **Read** starts with the short book, `book/Adversarial-Cooperation-Short.pdf`.
   A labeled edition selector opens either volume in the same reading view.
   The research companion keeps the existing `book/Adversarial-Cooperation.pdf`
-  URL. Both PDFs have direct links and remain available without JavaScript.
+  URL. The selected edition has a direct PDF action, and the initial HTML
+  links to both editions even when the reader module cannot start.
 - **Demos** shows only registered companions whose WebAssembly assets are part
   of the completed build.
 - **About** explains that LaTeX and C remain authoritative.
@@ -123,6 +124,9 @@ report. It does not reproduce the game evaluator.
 
 The gallery exposes three explained, fixed usage examples: the reference X
 policy, the reference O policy, and a deliberately naive losing X policy. The
+result names the example that ran. Losing lines report the row and column of
+each move as well as its numbered cell. If the worker fails or times out,
+the reader offers to restart the demonstration with a fresh worker. The
 demonstration is a fully disclosed educational checker. It provides no strategy
 privacy, zero knowledge, commitment, authorship, cryptographic proof, or
 guarantee of future behavior. If WebAssembly is missing or blocked, the book

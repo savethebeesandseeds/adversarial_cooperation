@@ -5,6 +5,7 @@ const SCENARIOS = Object.freeze({
   "reference-o": 2,
   "naive-x": 3,
 });
+const WORKER_TIMEOUT_MS = 30000;
 
 const VERDICTS = Object.freeze({
   0: Object.freeze({
@@ -89,16 +90,16 @@ function resultFromBridge(result, requestedScenario) {
   const moves = result.counterexampleMoves;
   const steps = moves.map((cell, index) => ({
     label: `Move ${index + 1}`,
-    detail: `${index % 2 === 0 ? "X" : "O"} plays cell ${Number(cell) + 1}.`,
+    detail: `${index % 2 === 0 ? "X" : "O"} plays row ${Math.floor(cell / 3) + 1}, column ${cell % 3 + 1} (cell ${cell + 1}).`,
   }));
   return {
     ...verdict,
     metrics: [
-      { label: "Claimant role", value: roleName(result.role) },
+      { label: "Policy plays as", value: roleName(result.role) },
       { label: "Reachable boards", value: integer(result.reachableBoardCount) },
-      { label: "Policy states required", value: integer(result.requiredPolicyStateCount) },
-      { label: "Nodes explored", value: integer(result.exploredNodeCount) },
-      { label: "Terminal nodes", value: integer(result.exploredTerminalNodeCount) },
+      { label: "Required policy entries", value: integer(result.requiredPolicyStateCount) },
+      { label: "Game-tree nodes checked", value: integer(result.exploredNodeCount) },
+      { label: "Terminal nodes checked", value: integer(result.exploredTerminalNodeCount) },
       {
         label: "Policy validation",
         value: POLICY_REASONS[result.policyReason] ?? `reason ${result.policyReason}`,
@@ -119,7 +120,7 @@ function defaultWorkerFactory(url) {
 export function createTttRunner(options = {}) {
   const workerFactory = options.workerFactory ?? defaultWorkerFactory;
   let worker = null;
-  let disposed = false;
+  let terminalError = null;
   let nextRequestId = 0;
   let settleReady;
   let rejectReady;
@@ -128,6 +129,9 @@ export function createTttRunner(options = {}) {
     settleReady = resolve;
     rejectReady = reject;
   });
+  const startupTimeout = setTimeout(() => {
+    closeWorker(new Error("The checker did not start within 30 seconds."));
+  }, WORKER_TIMEOUT_MS);
 
   function failPending(error) {
     for (const request of pending.values()) {
@@ -137,16 +141,27 @@ export function createTttRunner(options = {}) {
     pending.clear();
   }
 
+  function closeWorker(error) {
+    if (terminalError) return;
+    terminalError = error instanceof Error ? error : new Error(String(error));
+    clearTimeout(startupTimeout);
+    rejectReady(terminalError);
+    failPending(terminalError);
+    worker?.removeEventListener?.("message", handleMessage);
+    worker?.removeEventListener?.("error", handleWorkerError);
+    worker?.terminate?.();
+    worker = null;
+  }
+
   function handleMessage(event) {
     const message = event.data ?? {};
     if (message.type === "ready") {
+      clearTimeout(startupTimeout);
       settleReady();
       return;
     }
     if (message.type === "unavailable") {
-      const error = new Error(message.message || "The compiled C checker is unavailable in this build.");
-      rejectReady(error);
-      failPending(error);
+      closeWorker(new Error(message.message || "The compiled C checker is unavailable in this build."));
       return;
     }
     if (message.type !== "result" && message.type !== "error") return;
@@ -165,9 +180,7 @@ export function createTttRunner(options = {}) {
   }
 
   function handleWorkerError(event) {
-    const error = new Error(event?.message || "The WebAssembly worker stopped unexpectedly.");
-    rejectReady(error);
-    failPending(error);
+    closeWorker(new Error(event?.message || "The WebAssembly worker stopped unexpectedly."));
   }
 
   try {
@@ -179,36 +192,32 @@ export function createTttRunner(options = {}) {
     worker.addEventListener("message", handleMessage);
     worker.addEventListener("error", handleWorkerError);
   } catch (error) {
-    rejectReady(error instanceof Error ? error : new Error(String(error)));
+    closeWorker(error);
   }
 
   return Object.freeze({
     ready,
     async run(exampleId) {
-      if (disposed) throw new Error("The Tic-Tac-Toe demo has been closed.");
+      if (terminalError) throw terminalError;
+      if (!Object.hasOwn(SCENARIOS, exampleId)) throw new Error(`Unknown Tic-Tac-Toe example: ${exampleId}`);
       const scenario = SCENARIOS[exampleId];
-      if (!scenario) throw new Error(`Unknown Tic-Tac-Toe example: ${exampleId}`);
       await ready;
+      if (terminalError) throw terminalError;
       const requestId = ++nextRequestId;
       return new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
-          pending.delete(requestId);
-          reject(new Error("The checker did not answer within 30 seconds."));
-        }, 30000);
+          closeWorker(new Error("The checker did not answer within 30 seconds."));
+        }, WORKER_TIMEOUT_MS);
         pending.set(requestId, { resolve, reject, timeout, scenario });
-        worker.postMessage({ type: "run", requestId, scenario });
+        try {
+          worker.postMessage({ type: "run", requestId, scenario });
+        } catch (error) {
+          closeWorker(error);
+        }
       });
     },
     dispose() {
-      if (disposed) return;
-      disposed = true;
-      const error = new Error("The Tic-Tac-Toe demo was closed.");
-      rejectReady(error);
-      failPending(error);
-      worker?.removeEventListener?.("message", handleMessage);
-      worker?.removeEventListener?.("error", handleWorkerError);
-      worker?.terminate?.();
-      worker = null;
+      closeWorker(new Error("The Tic-Tac-Toe demo was closed."));
     },
   });
 }

@@ -4,6 +4,7 @@ import { bookEditions, editionPdfPath, readingEdition } from "./book-editions.mj
 
 const app = document.querySelector("#app");
 const main = document.querySelector("#main-content");
+const skipLink = document.querySelector(".skip-link");
 const routeLinks = [...document.querySelectorAll("[data-route]")];
 
 let activeRunner = null;
@@ -36,16 +37,15 @@ function link(label, href, className = "") {
   return node("a", { className, text: label, attributes: { href } });
 }
 
-function pageIntro(kicker, title, description) {
+function pageIntro(title, description) {
   return node("header", { className: "page-intro" }, [
-    node("p", { className: "eyebrow", text: kicker }),
     node("h1", { text: title }),
-    node("p", { className: "lede", text: description }),
+    description ? node("p", { className: "lede", text: description }) : null,
   ]);
 }
 
 function parseRoute(hash) {
-  const edition = readingEdition(hash);
+  const edition = readingEdition(hash === "#main-content" ? "#read" : hash);
   if (edition) return { name: "read", edition };
   if (hash === "#demos") return { name: "demos" };
   if (hash === "#about") return { name: "about" };
@@ -93,16 +93,14 @@ function renderRead(edition) {
     if (choice.id === edition.id) editionLink.setAttribute("aria-current", "page");
     return editionLink;
   }));
-  const pdfLinks = node("div", { className: "edition-downloads" }, bookEditions.map((choice) => {
-    const pdfLink = link(`Open ${choice.title.toLowerCase()} PDF`, editionPdfPath(choice), "text-link");
-    pdfLink.target = "_blank";
-    pdfLink.rel = "noopener";
-    return pdfLink;
-  }));
+  const pdfLink = link("Open PDF", pdfPath, "button primary reader-open");
+  pdfLink.target = "_blank";
+  pdfLink.rel = "noopener";
+  pdfLink.setAttribute("aria-label", `Open PDF for the ${edition.title.toLowerCase()} (new tab)`);
 
   const fallback = node("div", { className: "pdf-fallback" }, [
-    node("p", { text: "This browser could not place the PDF inside the page." }),
-    link(`Open the ${edition.title.toLowerCase()} PDF`, pdfPath, "text-link"),
+    node("p", { text: "Open the PDF to read this edition." }),
+    link(`Open the ${edition.title.toLowerCase()} PDF`, pdfPath),
   ]);
   const object = node("object", {
     className: "pdf-object",
@@ -115,33 +113,17 @@ function renderRead(edition) {
 
   return node("section", { className: "page read-page" }, [
     node("div", { className: "reader-heading" }, [
-      pageIntro(
-        edition.title,
-        "Read the book",
-        edition.description,
-      ),
+      pageIntro(edition.title, edition.description),
+      node("div", { className: "reader-controls" }, [editionSelector, pdfLink]),
     ]),
-    node("div", { className: "reader-controls" }, [editionSelector, pdfLinks]),
     node("div", { className: "pdf-shell" }, [object]),
   ]);
 }
 
 function demoCard(demo) {
   return node("article", { className: "demo-card" }, [
-    node("div", { className: "demo-card-top" }, [
-      node("p", { className: "eyebrow", text: demo.chapter.title }),
-      node("span", {
-        className: "runtime-chip",
-        text: "C · WebAssembly",
-        attributes: { "aria-label": "C compiled to WebAssembly" },
-      }),
-    ]),
     node("h2", { text: demo.title }),
     node("p", { text: demo.summary }),
-    node("p", {
-      className: "example-count",
-      text: `${demo.examples.length} explained usage ${demo.examples.length === 1 ? "example" : "examples"}`,
-    }),
     link("Open demonstration", `#demo=${encodeURIComponent(demo.id)}`, "card-link"),
   ]);
 }
@@ -156,15 +138,14 @@ function renderDemos() {
   }
   return node("section", { className: "page" }, [
     pageIntro(
-      "Executable companions",
-      "Working demonstrations",
-      "Each item here runs a chapter companion compiled from C. Chapters without a working browser build are simply not listed yet.",
+      "Demonstrations",
+      "Run a chapter’s C companion in your browser and inspect its results.",
     ),
     gallery,
   ]);
 }
 
-function resultView(result) {
+function resultView(result, example) {
   const metrics = node("dl", { className: "result-metrics" }, result.metrics.map((metric) => (
     node("div", { className: "metric" }, [
       node("dt", { text: metric.label }),
@@ -174,7 +155,7 @@ function resultView(result) {
 
   const parts = [
     node("header", { className: "result-heading" }, [
-      node("p", { className: "eyebrow", text: "Demonstration result" }),
+      node("p", { className: "eyebrow", text: example.title }),
       node("h2", { text: result.title }),
       node("p", { text: result.summary }),
     ]),
@@ -195,7 +176,6 @@ function resultView(result) {
   ]));
   return node("article", {
     className: "demo-result",
-    attributes: { "aria-live": "polite" },
     dataset: { tone: result.tone, verdict: result.verdict },
   }, parts);
 }
@@ -230,7 +210,7 @@ function renderDemoDetail(demo, generation) {
   const runtimeLabel = node("span", { text: "Loading demonstration…" });
   const runtimeStatus = node("div", {
     className: "runtime-status",
-    attributes: { role: "status", "aria-live": "polite" },
+    attributes: { role: "status" },
     dataset: { state: "loading" },
   }, [node("span", { className: "status-dot", attributes: { "aria-hidden": "true" } }), runtimeLabel]);
   const submit = node("button", {
@@ -238,77 +218,111 @@ function renderDemoDetail(demo, generation) {
     text: "Run example",
     attributes: { type: "submit", disabled: "" },
   });
+  const retry = node("button", {
+    className: "button secondary",
+    text: "Restart demonstration",
+    attributes: { type: "button", hidden: "" },
+  });
   const fieldset = node("fieldset", { className: "example-list" }, [
     node("legend", { text: "Choose an example" }),
     ...demo.examples.map((example, index) => exampleChoice(example, index === 0)),
   ]);
-  const form = node("form", { className: "demo-form" }, [fieldset, submit]);
-  const output = node("div", { className: "demo-output" }, [
-    node("div", { className: "demo-placeholder" }, [
-      node("div", { className: "board-mark", text: "C → WebAssembly", attributes: { "aria-hidden": "true" } }),
-      node("p", { text: "Choose an example, then run its compiled C companion in this page." }),
-    ]),
+  const form = node("form", { className: "demo-form" }, [
+    fieldset,
+    node("div", { className: "demo-actions" }, [submit, retry]),
+    runtimeStatus,
   ]);
+  const output = node("section", {
+    className: "demo-output",
+    attributes: { "aria-label": "Demo result", tabindex: "-1" },
+  });
 
   const view = node("section", { className: "page demo-detail" }, [
     link("← All demonstrations", "#demos", "back-link"),
-    node("div", { className: "demo-title-row" }, [
-      pageIntro(demo.chapter.title, demo.title, demo.summary),
-      runtimeStatus,
-    ]),
+    pageIntro(demo.title, demo.summary),
     node("aside", { className: "educational-warning", attributes: { role: "note" } }, [
-      node("strong", { text: "Boundary of this demonstration" }),
+      node("strong", { text: "What this demo checks" }),
       node("p", { text: demo.warning }),
     ]),
     node("div", { className: "demo-workbench" }, [form, output]),
   ]);
 
-  let runner;
-  try {
-    runner = createDemoRunner(demo);
-    activeRunner = runner;
-    runner.ready.then(() => {
-      if (generation !== renderGeneration || activeRunner !== runner) return;
-      runtimeStatus.dataset.state = "ready";
-      runtimeLabel.textContent = "Demonstration ready";
-      submit.disabled = false;
-    }).catch((error) => {
-      if (generation !== renderGeneration || activeRunner !== runner) return;
-      runtimeStatus.dataset.state = "error";
-      runtimeLabel.textContent = "WebAssembly unavailable";
-      submit.disabled = true;
-      output.replaceChildren(errorView(error instanceof Error ? error.message : String(error)));
-    });
-  } catch (error) {
-    runtimeStatus.dataset.state = "error";
-    runtimeLabel.textContent = "WebAssembly unavailable";
+  function isCurrent(runner) {
+    return generation === renderGeneration && activeRunner === runner;
+  }
+
+  function status(state, label) {
+    runtimeStatus.dataset.state = state;
+    runtimeLabel.textContent = label;
+  }
+
+  function placeholder(message) {
+    output.replaceChildren(node("p", { className: "demo-placeholder", text: message }));
+  }
+
+  function showFailure(label, error) {
+    status("error", label);
+    submit.hidden = true;
+    retry.hidden = false;
     output.replaceChildren(errorView(error instanceof Error ? error.message : String(error)));
   }
 
+  async function startRunner(restoreFocus = false) {
+    retry.hidden = true;
+    submit.hidden = false;
+    submit.disabled = true;
+    status("loading", "Loading demonstration…");
+    placeholder("Run the selected example to see its result.");
+
+    await disposeActiveRunner();
+    if (generation !== renderGeneration) return;
+
+    let runner = null;
+    try {
+      runner = createDemoRunner(demo);
+      activeRunner = runner;
+      await runner.ready;
+      if (!isCurrent(runner)) return;
+      status("ready", "Ready to run");
+      submit.disabled = false;
+      if (restoreFocus && document.activeElement === document.body) submit.focus();
+    } catch (error) {
+      if (isCurrent(runner)) showFailure("Demonstration unavailable", error);
+    }
+  }
+
+  retry.addEventListener("click", () => void startRunner(true));
+  void startRunner();
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!runner || activeRunner !== runner) return;
-    const formData = new FormData(form);
-    const exampleId = String(formData.get("example") ?? "");
+    const runner = activeRunner;
+    if (!runner || !isCurrent(runner) || submit.disabled) return;
+    const exampleId = new FormData(form).get("example");
+    const example = demo.examples.find(({ id }) => id === exampleId);
+    if (!example) return;
+
+    fieldset.disabled = true;
     submit.disabled = true;
     submit.textContent = "Running…";
-    runtimeStatus.dataset.state = "running";
-    runtimeLabel.textContent = "Demonstration running";
+    status("running", `Running ${example.title}…`);
+    placeholder(`Checking ${example.title}…`);
     try {
-      const result = await runner.run(exampleId);
-      if (generation !== renderGeneration || activeRunner !== runner) return;
-      output.replaceChildren(resultView(result));
-      runtimeStatus.dataset.state = "ready";
-      runtimeLabel.textContent = "Run complete";
+      const result = await runner.run(example.id);
+      if (!isCurrent(runner)) return;
+      output.replaceChildren(resultView(result, example));
+      status("ready", `Result: ${result.title}`);
     } catch (error) {
-      if (generation !== renderGeneration || activeRunner !== runner) return;
-      output.replaceChildren(errorView(error instanceof Error ? error.message : String(error)));
-      runtimeStatus.dataset.state = "error";
-      runtimeLabel.textContent = "Run failed";
+      if (!isCurrent(runner)) return;
+      showFailure("Run failed", error);
     } finally {
-      if (generation === renderGeneration && activeRunner === runner) {
-        submit.disabled = runtimeStatus.dataset.state === "error";
+      if (isCurrent(runner)) {
+        fieldset.disabled = false;
+        submit.disabled = submit.hidden;
         submit.textContent = "Run example";
+        if (document.activeElement === document.body || form.contains(document.activeElement)) {
+          output.focus();
+        }
       }
     }
   });
@@ -319,40 +333,27 @@ function renderDemoDetail(demo, generation) {
 function renderAbout() {
   const principles = node("div", { className: "about-grid" }, [
     node("article", { className: "about-card" }, [
-      node("p", { className: "step-number", text: "01" }),
-      node("h2", { text: "Two ways into the same questions" }),
-      node("p", { text: "Start with the short book for a brief reflection on every chapter. Follow the same chapter in the research companion for its detailed reasoning, demonstrations, and open questions. Both PDFs are compiled from their canonical LaTeX sources." }),
+      node("h2", { text: "The two editions" }),
+      node("p", { text: "The short book introduces the ideas. Chapter links lead to the models, arguments, and open questions in the research companion. Both PDFs are built from LaTeX." }),
     ]),
     node("article", { className: "about-card" }, [
-      node("p", { className: "step-number", text: "02" }),
-      node("h2", { text: "The demonstrations come from C" }),
-      node("p", { text: "A listed demonstration is an adapter around an existing C companion compiled to WebAssembly. Adding another chapter demo reuses the same registry, controls, status, and result presentation." }),
+      node("h2", { text: "The C companions" }),
+      node("p", { text: "The examples run the book’s C implementations compiled to WebAssembly. Their results describe what happened for the selected example under its stated model." }),
     ]),
     node("article", { className: "about-card" }, [
-      node("p", { className: "step-number", text: "03" }),
-      node("h2", { text: "Execution is evidence with a boundary" }),
-      node("p", { text: "A successful run is an implementation observation for its displayed model. It is not, by itself, a cryptographic proof, a security theorem, or a guarantee about the world outside the program." }),
+      node("h2", { text: "The research questions" }),
+      node("p", { text: "The book asks how parties can cooperate while protecting legitimate secrets and limiting the trust they place in one another." }),
     ]),
   ]);
   return node("section", { className: "page about-page" }, [
-    pageIntro(
-      "How the editions work",
-      "A short book, a deeper companion",
-      "Read the central ideas, follow the research, and inspect the working executable companions.",
-    ),
+    pageIntro("About the project"),
     principles,
-    node("div", { className: "about-note" }, [
-      node("h2", { text: "No browser editor" }),
-      node("p", { text: "Selecting text here behaves like selecting text on any reading website. Manuscript changes continue in the canonical LaTeX source, where they can be reviewed, compiled, and tested honestly." }),
-    ]),
   ]);
 }
 
 function renderNotFound() {
   return node("section", { className: "page not-found" }, [
-    node("p", { className: "eyebrow", text: "Page not found" }),
-    node("h1", { text: "This view is not part of the reader." }),
-    node("p", { text: "Open the book or choose one of the demonstrations that is ready today." }),
+    node("h1", { text: "Page not found" }),
     node("div", { className: "button-row" }, [
       link("Read the book", "#read", "button primary"),
       link("See demonstrations", "#demos", "button secondary"),
@@ -360,7 +361,12 @@ function renderNotFound() {
   ]);
 }
 
-async function renderRoute() {
+function focusMain() {
+  main.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+async function renderRoute(moveFocus = false) {
   const generation = ++renderGeneration;
   await disposeActiveRunner();
   if (generation !== renderGeneration) return;
@@ -376,11 +382,16 @@ async function renderRoute() {
   } else show(renderNotFound());
 
   if (location.hash === "" || location.hash === "#") history.replaceState(null, "", "#read");
-  main.focus({ preventScroll: true });
+  if (moveFocus) focusMain();
 }
 
-window.addEventListener("hashchange", renderRoute);
+skipLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  focusMain();
+});
+window.addEventListener("hashchange", () => void renderRoute(true));
 window.addEventListener("pagehide", () => {
+  renderGeneration += 1;
   void disposeActiveRunner();
 });
 window.addEventListener("pageshow", (event) => {
